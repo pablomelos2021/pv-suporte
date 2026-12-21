@@ -9,7 +9,7 @@ pub const APP_NAME: &str = "PV Suporte";
 pub const RENDEZVOUS_HOST: &str = "rd.pvinformatica.com.br";
 /// Chave pública do hbbs (conteúdo de `id_ed25519.pub`). Vazia até o servidor existir.
 pub const SERVER_PUBLIC_KEY: &str = "";
-pub const DEFAULT_LANG: &str = "pt_BR";
+pub const DEFAULT_LANG: &str = "pt-br";
 
 pub fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();

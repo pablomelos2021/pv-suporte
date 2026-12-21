@@ -229,3 +229,7 @@ Please ensure that you run these commands from the root of the RustDesk reposito
 | `flutter/assets/pv_logo.png` (novo) | Logo oficial (mesma arte dos ícones da etapa 1, sem deformar). |
 | `flutter/lib/desktop/pages/desktop_home_page.dart` | Uma linha: `const PvBrandHeader()` na tela inicial; import. |
 | `flutter/lib/desktop/pages/desktop_setting_page.dart` | Uma linha: `PvBrandHeader` no "Sobre"; import. O aviso de licença/copyright original foi mantido. |
+
+## Idioma padrão (pt-BR) — causa da correção
+
+`DEFAULT_LANG` estava como `pt_BR`. O RustDesk converte a opção `lang` para minúsculas e a compara com chaves como `pt-br` (hífen, igual à lista de idiomas das Configurações, `src/lang.rs`). `pt_br` não casava com nenhuma tabela e caía em inglês na primeira abertura. O valor correto é `pt-br`. Se o usuário escolher outro idioma nas Configurações, a escolha dele prevalece.
