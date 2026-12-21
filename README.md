@@ -220,3 +220,12 @@ Please ensure that you run these commands from the root of the RustDesk reposito
 
 ![TCP Tunneling](https://github.com/rustdesk/rustdesk/assets/28412477/78e8708f-e87e-4570-8373-1360033ea6c5)
 
+
+### PV Suporte — etapa 2 (UI Flutter)
+
+| Arquivo | Por quê |
+|---|---|
+| `flutter/lib/pv_suporte.dart` (novo) | Widget `PvBrandHeader`: logo, "PV Informática — Suporte Remoto", WhatsApp (61) 99993-3230 e gradiente azul-marinho → ciano. Cores e textos ficam nas constantes `kPv*` no topo. |
+| `flutter/assets/pv_logo.png` (novo) | Logo oficial (mesma arte dos ícones da etapa 1, sem deformar). |
+| `flutter/lib/desktop/pages/desktop_home_page.dart` | Uma linha: `const PvBrandHeader()` na tela inicial; import. |
+| `flutter/lib/desktop/pages/desktop_setting_page.dart` | Uma linha: `PvBrandHeader` no "Sobre"; import. O aviso de licença/copyright original foi mantido. |
