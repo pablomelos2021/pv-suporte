@@ -1,3 +1,43 @@
+# PV Suporte — fork do RustDesk (PV Informática)
+
+Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.5** (versão do fork: `1.5.5-pv1`). Licença AGPL-3.0 mantida (veja `LICENCE`); avisos de copyright do upstream preservados.
+
+## Arquivos alterados em relação ao upstream
+
+| Arquivo | Por quê |
+|---|---|
+| `src/pv_suporte.rs` (novo) | Ponto único da personalização: nome do app, host do servidor, chave pública, idioma padrão e ocultação dos campos de servidor |
+| `src/lib.rs` | Declara o módulo `pv_suporte` (1 linha) |
+| `src/common.rs` | `load_custom_client()` chama `pv_suporte::apply()` (1 linha) |
+| `res/icon.ico`, `res/icon.png`, `res/32x32.png`, `res/64x64.png`, `res/128x128.png`, `res/128x128@2x.png` | Ícones gerados de `branding/logo-oficial-transparente.png` (recorte + padding transparente para quadrado, sem deformar) |
+| `flutter/windows/runner/resources/app_icon.ico` | Ícone do executável/janela Flutter |
+| `flutter/windows/runner/Runner.rc` | `FileDescription`/`ProductName` = PV Suporte |
+| `README.md` | Esta documentação |
+
+O título da janela vem de `APP_NAME` (via `get_rustdesk_app_name`), definido em `src/pv_suporte.rs`.
+
+## Trocar host do servidor e chave pública
+
+Edite **apenas** `src/pv_suporte.rs`:
+
+- `RENDEZVOUS_HOST` — padrão `rd.pvinformatica.com.br`.
+- `SERVER_PUBLIC_KEY` — conteúdo de `id_ed25519.pub` do hbbs; vazio enquanto o servidor não existe. É aplicada na opção nativa `key`.
+
+Ambos entram em `OVERWRITE_SETTINGS`, o mecanismo nativo de "custom client", então a UI os trata como fixos. `hide-server-settings`, `hide-proxy-settings` e `hide-websocket-settings` ocultam os campos nas Configurações.
+
+## Segurança
+
+Nenhuma senha permanente ou credencial é embutida. A senha temporária de sessão e os diálogos de consentimento do RustDesk permanecem inalterados.
+
+## Pendências (não concluídas neste PR)
+
+- Logo, texto "PV Informática — Suporte Remoto", WhatsApp (61) 99993-3230 e gradiente azul-marinho → ciano na tela inicial e no "Sobre" (Flutter, `flutter/lib/`).
+- Build `PV-Suporte.exe` e sufixo `-pv1`: exigem editar `.github/workflows/`, que o app do Claude não pode alterar; o `Cargo.toml` e `build.py` também ainda não foram ajustados.
+- Nada foi compilado ou executado aqui; `libs/hbb_common` (submódulo) não está inicializado no ambiente.
+- Remoto `upstream` não existe neste checkout: `git remote add upstream https://github.com/rustdesk/rustdesk`.
+
+---
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
