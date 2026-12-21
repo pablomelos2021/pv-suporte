@@ -1,0 +1,32 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Review this pull request for correctness bugs, security vulnerabilities
+            and broken edge cases. Read the diff together with the surrounding code.
+            Post your findings as comments on the pull request, ranked by severity,
+            with a short summary. Focus on issues that would break production;
+            do not comment on formatting or style preferences.
+            Never approve or block the pull request: the merge decision stays
+            with the repository owner.
