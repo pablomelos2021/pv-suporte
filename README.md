@@ -16,6 +16,33 @@ Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.
 
 O título da janela vem de `APP_NAME` (via `get_rustdesk_app_name`), definido em `src/pv_suporte.rs`.
 
+## Empacotamento: UAC, sufixo `-pv1` e release (issue #4)
+
+### 1. Elevação (UAC) no manifesto
+`res/manifest.xml` ganhou `trustInfo` com `requestedExecutionLevel level="requireAdministrator" uiAccess="false"`. Esse manifesto é embutido no empacotador portátil (`libs/portable/build.rs`), que é o `PV-Suporte.exe` que o técnico abre: cada abertura pede o UAC uma vez e o processo extraído herda o token administrador. Resolve o `Access is denied (os error 5)` na injeção de mouse/teclado observado sem elevação. Segue o modelo baixa-e-abre, sem instalar. O `runner.exe.manifest` do Flutter **não** foi tocado (o filho herda a elevação do pai). `uiAccess` continua `false`.
+
+### 2. Sufixo de versão `-pv1` (somente exibição)
+A versão exibida e gravada passa a ser `1.5.5-pv1`, mas o sufixo **não** entra em `Cargo.toml`/`pubspec.yaml`/`crate::VERSION`: essa string alimenta `get_version_number`, a checagem de atualização e a negociação de recursos entre pares (`lr.version`); um sufixo ali arrisca comparações erradas e perda de compatibilidade. O sufixo é aplicado só em:
+- tela Sobre (`desktop_setting_page.dart`: `$version-pv1`);
+- metadados do exe (`Runner.rc`: `FileVersion` e `ProductVersion`; os números binários `FILEVERSION`/`PRODUCTVERSION` continuam numéricos).
+
+Ao subir a versão base, o sufixo acompanha automaticamente os metadados (usa `FLUTTER_VERSION`); incremente `-pv1` manualmente nos dois pontos.
+
+### 3. Workflow de release (`docs/pv-release.yml`)
+O app não pode escrever em `.github/workflows/`; mova o arquivo: `git mv docs/pv-release.yml .github/workflows/pv-release.yml`. Só `workflow_dispatch`, só Windows x86_64, mesmo build do `flutter-build.yml` (`build.py --portable --flutter --skip-portable-pack --hwcodec`; sem `--vram`, que o upstream adiciona no x64), **sem assinatura**, empacota com `libs/portable` a saída não assinada e publica o artefato `PV-Suporte` contendo o único arquivo `PV-Suporte.exe` (o GitHub o entrega dentro de um .zip). Reaproveita `bridge.yml` e `third-party-RustDeskTempTopMostWindow.yml`. O Windows/SmartScreen avisará de "editor desconhecido" por não haver assinatura.
+
+### Superfície de regressão
+| Arquivo existente | Mudança | Por quê |
+|---|---|---|
+| `res/manifest.xml` | +bloco `trustInfo` | Elevação; afeta também outros usos do manifesto (o `sed '/dpiAware/d'` do upstream não é afetado) |
+| `flutter/windows/runner/Runner.rc` | `"-pv1"` em FileVersion/ProductVersion | Identificar o build nos metadados |
+| `flutter/lib/desktop/pages/desktop_setting_page.dart` | `$version-pv1` na tela Sobre | Identificar o build na UI |
+| `README.md` | documentação | — |
+
+Caminhos em tempo de execução alterados: abertura do exe empacotado (agora com UAC) e texto da versão exibida. Rede, protocolo, `src/pv_suporte.rs` e comparação de versões não mudam. Novo: `docs/pv-release.yml` (inerte até ser movido).
+
+Limites: nada foi compilado nem executado aqui (sem Windows; `libs/hbb_common` não inicializado); a primeira execução do workflow é o teste. Sem elevação o sistema também não abre sem UAC em contas padrão (exige credencial de administrador).
+
 ## Trocar host do servidor e chave pública
 
 Edite **apenas** `src/pv_suporte.rs`:
@@ -32,7 +59,7 @@ Nenhuma senha permanente ou credencial é embutida. A senha temporária de sess�
 ## Pendências (não concluídas neste PR)
 
 - Logo, texto "PV Informática — Suporte Remoto", WhatsApp (61) 99993-3230 e gradiente azul-marinho → ciano na tela inicial e no "Sobre" (Flutter, `flutter/lib/`).
-- Build `PV-Suporte.exe` e sufixo `-pv1`: exigem editar `.github/workflows/`, que o app do Claude não pode alterar; o `Cargo.toml` e `build.py` também ainda não foram ajustados.
+- `PV-Suporte.exe` e `-pv1`: ver a seção de empacotamento acima (o workflow precisa ser movido pelo mantenedor).
 - Nada foi compilado ou executado aqui; `libs/hbb_common` (submódulo) não está inicializado no ambiente.
 - Remoto `upstream` não existe neste checkout: `git remote add upstream https://github.com/rustdesk/rustdesk`.
 
