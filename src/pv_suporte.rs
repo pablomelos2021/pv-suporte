@@ -8,7 +8,7 @@ use hbb_common::config;
 pub const APP_NAME: &str = "PV Suporte";
 pub const RENDEZVOUS_HOST: &str = "rd.pvinformatica.com.br";
 /// Chave pública do hbbs (conteúdo de `id_ed25519.pub`). Vazia até o servidor existir.
-pub const SERVER_PUBLIC_KEY: &str = "";
+pub const SERVER_PUBLIC_KEY: &str = "3kOLsMmU69yIpMdUtjx7nOFC+WCTTCf5aknyYvj+4D0=";
 pub const DEFAULT_LANG: &str = "pt-br";
 
 pub fn apply() {
