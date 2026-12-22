@@ -233,3 +233,9 @@ Please ensure that you run these commands from the root of the RustDesk reposito
 ## Idioma padrão (pt-BR) — causa da correção
 
 `DEFAULT_LANG` estava como `pt_BR`. O RustDesk converte a opção `lang` para minúsculas e a compara com chaves como `pt-br` (hífen, igual à lista de idiomas das Configurações, `src/lang.rs`). `pt_br` não casava com nenhuma tabela e caía em inglês na primeira abertura. O valor correto é `pt-br`. Se o usuário escolher outro idioma nas Configurações, a escolha dele prevalece.
+
+## Logo não aparecia no cabeçalho — causa e solução
+
+**Causa:** o `.gitignore` do upstream contém `*png`, então `flutter/assets/pv_logo.png` nunca foi commitado (o `pubspec.yaml` já declara `assets/` inteiro e o widget já referenciava o arquivo). No build, o asset não existia e o `Image.asset` não renderizou; só os textos apareceram.
+
+**Solução:** o arquivo foi adicionado ao repositório (cópia de `res/128x128@2x.png`, sem deformar) e o `.gitignore` ganhou a exceção `!flutter/assets/pv_logo.png`. Em `flutter/lib/pv_suporte.dart`, a logo agora fica dentro de um chip branco arredondado no cartão em gradiente, porque a logo azul some sobre o azul-marinho. Arquivos: `.gitignore`, `flutter/assets/pv_logo.png`, `flutter/lib/pv_suporte.dart`, `README.md`.

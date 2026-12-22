@@ -23,8 +23,13 @@ class PvBrandHeader extends StatelessWidget {
           gradient: kPvGradient, borderRadius: BorderRadius.circular(8)),
       child: Column(
         children: [
-          Image.asset('assets/pv_logo.png',
-              width: logoSize, height: logoSize, fit: BoxFit.contain),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+                color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            child: Image.asset('assets/pv_logo.png',
+                width: logoSize, height: logoSize, fit: BoxFit.contain),
+          ),
           const SizedBox(height: 6),
           const Text('PV Suporte',
               style: TextStyle(
