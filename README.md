@@ -1,6 +1,6 @@
 # PV Suporte — fork do RustDesk (PV Informática)
 
-Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.5** (versão do fork: `1.5.5-pv1`). Licença AGPL-3.0 mantida (veja `LICENCE`); avisos de copyright do upstream preservados.
+Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.5** (versão do fork: `1.5.5-pv2`). Licença AGPL-3.0 mantida (veja `LICENCE`); avisos de copyright do upstream preservados.
 
 ## Arquivos alterados em relação ao upstream
 
@@ -42,6 +42,15 @@ O app não pode escrever em `.github/workflows/`; mova o arquivo: `git mv docs/p
 Caminhos em tempo de execução alterados: abertura do exe empacotado (agora com UAC) e texto da versão exibida. Rede, protocolo, `src/pv_suporte.rs` e comparação de versões não mudam. Novo: `docs/pv-release.yml` (inerte até ser movido).
 
 Limites: nada foi compilado nem executado aqui (sem Windows; `libs/hbb_common` não inicializado); a primeira execução do workflow é o teste. Sem elevação o sistema também não abre sem UAC em contas padrão (exige credencial de administrador).
+
+## Marca 3D, "Desenvolvido por" oculto e sufixo `-pv2` (issue #7)
+
+- **Logo 3D**: `flutter/assets/pv_logo.png` agora é o conteúdo de `branding/logo-3d-transparente.png` (mesmo caminho de asset; pubspec e exceção do `.gitignore` inalterados e conferidos).
+- **Chip removido**: em `PvBrandHeader` (`flutter/lib/pv_suporte.dart`) o contêiner branco arredondado foi eliminado; a logo transparente aparece direto sobre o degradê. Textos, cores e layout mantidos.
+- **`hide-powered-by-me`**: `"hide-powered-by-me": "Y"` adicionado em `BUILTIN_SETTINGS` (`src/pv_suporte.rs`), a chave que `loadPowered()` consulta; widget e `common.dart` intocados.
+- **Sufixo `-pv2`** (somente exibição): tela Sobre (`desktop_setting_page.dart`) e FileVersion/ProductVersion do `Runner.rc`. `FILEVERSION`/`PRODUCTVERSION` numéricos, `Cargo.toml`, pubspec e `crate::VERSION` não mudam.
+
+Superfície de regressão: `flutter/assets/pv_logo.png` (arte; asset ~1,5 MB, maior que o anterior), `flutter/lib/pv_suporte.dart` (só o cabeçalho da marca), `src/pv_suporte.rs` (uma chave a mais nas configurações embutidas: oculta a linha "Desenvolvido por RustDesk"), `desktop_setting_page.dart` e `Runner.rc` (texto da versão). Rede, protocolo e comparação de versões não mudam. Nada foi compilado aqui.
 
 ## Trocar host do servidor e chave pública
 

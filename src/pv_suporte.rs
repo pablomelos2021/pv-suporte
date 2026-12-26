@@ -33,4 +33,5 @@ pub fn apply() {
     builtin.insert("hide-server-settings".to_owned(), "Y".to_owned());
     builtin.insert("hide-proxy-settings".to_owned(), "Y".to_owned());
     builtin.insert("hide-websocket-settings".to_owned(), "Y".to_owned());
+    builtin.insert("hide-powered-by-me".to_owned(), "Y".to_owned());
 }
