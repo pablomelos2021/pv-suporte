@@ -35,3 +35,12 @@ pub fn apply() {
     builtin.insert("hide-websocket-settings".to_owned(), "Y".to_owned());
     builtin.insert("hide-powered-by-me".to_owned(), "Y".to_owned());
 }
+
+/// Nome sem espaço usado como identificador no fluxo de instalação do Windows
+/// (pasta, exe, serviço, registro, mutex). `validate_install_app_name` só aceita
+/// `[A-Za-z0-9_-]`, então não pode ser o `APP_NAME` de exibição/configuração.
+pub const INSTALL_APP_NAME: &str = "PVSuporte";
+
+pub fn install_app_name() -> String {
+    INSTALL_APP_NAME.to_owned()
+}
