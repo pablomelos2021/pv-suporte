@@ -1,6 +1,6 @@
 # PV Suporte — fork do RustDesk (PV Informática)
 
-Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.5** (versão do fork: `1.5.5-pv2`). Licença AGPL-3.0 mantida (veja `LICENCE`); avisos de copyright do upstream preservados.
+Cliente de suporte remoto Windows da PV Informática, baseado no RustDesk **1.5.5** (versão do fork: `1.5.5-pv3`). Licença AGPL-3.0 mantida (veja `LICENCE`); avisos de copyright do upstream preservados.
 
 ## Arquivos alterados em relação ao upstream
 
@@ -51,6 +51,23 @@ Limites: nada foi compilado nem executado aqui (sem Windows; `libs/hbb_common` n
 - **Sufixo `-pv2`** (somente exibição): tela Sobre (`desktop_setting_page.dart`) e FileVersion/ProductVersion do `Runner.rc`. `FILEVERSION`/`PRODUCTVERSION` numéricos, `Cargo.toml`, pubspec e `crate::VERSION` não mudam.
 
 Superfície de regressão: `flutter/assets/pv_logo.png` (arte; asset ~1,5 MB, maior que o anterior), `flutter/lib/pv_suporte.dart` (só o cabeçalho da marca), `src/pv_suporte.rs` (uma chave a mais nas configurações embutidas: oculta a linha "Desenvolvido por RustDesk"), `desktop_setting_page.dart` e `Runner.rc` (texto da versão). Rede, protocolo e comparação de versões não mudam. Nada foi compilado aqui.
+
+## Instalação no Windows: nome de instalação × exibição/configuração e sufixo `-pv3` (issue #9)
+
+**Causa.** "Instalar" falhava na largada: `installer_handoff.rs` chama `validate_install_app_name(&get_app_name())`, que só aceita `[A-Za-z0-9_-]` (o nome é interpolado em scripts privilegiados e caminhos), e "PV Suporte" tem espaço. O modo portátil não passa por essa validação.
+
+**Mapa de papéis.**
+
+| Papel | Valor | Onde |
+|---|---|---|
+| Exibição e pasta de configuração | `PV Suporte` (`get_app_name()` / `APP_NAME`) | UI, títulos, `%APPDATA%\PV Suporte\` (IDs e chaves dos portáteis) |
+| Instalação (identificador) | `PVSuporte` (`pv_suporte::install_app_name()`) | pasta `Program Files\PVSuporte`, `PVSuporte.exe`, atalhos, serviço, registro (`Software\PVSuporte`, `.pvsuporte`), desinstalação, mutex do tray, update, impressora remota |
+
+`validate_install_app_name` e seu teste não foram alterados. `get_app_name()` e `hbb_common` não mudam.
+
+**Preservação do ID (conclusão do mapeamento, não testada em Windows).** Instalar a partir do portátil roda como o usuário atual; `get_import_config` cria um serviço temporário que executa `--import-config <Config::file()>`, onde `Config::file()` é o arquivo de configuração do usuário em `%APPDATA%\PV Suporte\`. Isso copia ID e par de chaves para a configuração do serviço (SYSTEM), então o esperado é que o ID existente seja preservado. A pasta do usuário não é tocada. A confirmação real é na estação de laboratório: compare o ID antes e depois de instalar. Se o ID mudar, o serviço nasceu com configuração própria.
+
+**Superfície de regressão.** `src/pv_suporte.rs` (nova constante/função); `src/platform/windows.rs` (todos os usos de identificador, exceto a busca de produto MSI e a subchave de desinstalação MSI, que comparam o nome de exibição); `installer_handoff.rs` e `verified_update.rs` (uma linha cada); `core_main.rs` e `flutter_ffi.rs` (nome da impressora remota). Não alterados: `updater.rs` (não compila com `flutter`), `portable_service.rs`, `tray.rs`, links `pvsuporte://` e título da janela. Atalhos passam a se chamar `PVSuporte.lnk`. Efeito colateral: o nome da impressora remota passa a usar `PVSuporte`. Sufixo `-pv3` só na tela Sobre e no `Runner.rc`. Nada foi compilado aqui (sem Windows; submódulo `hbb_common` ausente): valide em runner `windows-2022`.
 
 ## Trocar host do servidor e chave pública
 
